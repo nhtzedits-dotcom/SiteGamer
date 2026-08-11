@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogos com JavaScript — Etec Darcy Pereira de Moraes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0a1a;
+    --bg-alt:#180f28;
+    --card:#1d1333;
+    --card-border:#2f2050;
+    --text:#f4eefc;
+    --text-muted:#a996c4;
+    --cyan:#3ff2df;
+    --pink:#ff3fa0;
+    --yellow:#ffd23f;
+    --purple:#b389ff;
+    --green:#5dffb0;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(179,137,255,.18), transparent 45%),
+      radial-gradient(ellipse at 90% 10%, rgba(63,242,223,.12), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* subtle scanline atmosphere */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .pixel{ font-family:'Press Start 2P', cursive; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:inherit; }
+
+  /* ===== HEADER ===== */
+  header{
+    position:relative;
+    padding:72px 24px 56px;
+    text-align:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--card-border);
+    background:
+      linear-gradient(180deg, rgba(63,242,223,.06), transparent 60%),
+      var(--bg-alt);
+  }
+  header::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:linear-gradient(90deg, var(--cyan), var(--pink), var(--yellow), var(--purple));
+    background-size:300% 100%;
+    animation:marquee-shift 6s linear infinite;
+  }
+  @keyframes marquee-shift{
+    0%{background-position:0% 0;}
+    100%{background-position:300% 0;}
+  }
+  .eyebrow{
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.25em;
+    color:var(--cyan);
+    text-transform:uppercase;
+    border:1px solid rgba(63,242,223,.4);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:28px;
+    background:rgba(63,242,223,.06);
+  }
+  h1.pixel{
+    font-size:clamp(22px, 4.4vw, 40px);
+    line-height:1.6;
+    margin:0 auto 22px;
+    max-width:900px;
+    color:var(--text);
+    text-shadow:
+      0 0 12px rgba(179,137,255,.55),
+      0 0 28px rgba(63,242,223,.25);
+    letter-spacing:1px;
+  }
+  header p{
+    max-width:640px;
+    margin:0 auto;
+    color:var(--text-muted);
+    font-size:16px;
+    line-height:1.7;
+  }
+
+  /* ===== MAIN ===== */
+  main{
+    position:relative;
+    z-index:2;
+    max-width:1180px;
+    margin:0 auto;
+    padding:64px 24px 40px;
+  }
+
+  section.category{
+    margin-bottom:76px;
+  }
+  section.category:last-child{ margin-bottom:24px; }
+
+  .cat-header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:30px;
+  }
+  .cat-badge{
+    font-family:'Press Start 2P', cursive;
+    font-size:11px;
+    padding:10px 16px;
+    border-radius:6px;
+    white-space:nowrap;
+    box-shadow: 4px 4px 0px 0px rgba(0,0,0,.35);
+  }
+  .cat-line{
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, currentColor, transparent);
+    opacity:.35;
+  }
+
+  /* category accent color assignment via data attribute */
+  .cat-1{ color:var(--pink); }
+  .cat-1 .cat-badge{ background:rgba(255,63,160,.12); border:1px solid var(--pink); color:var(--pink); }
+
+  .cat-2{ color:var(--yellow); }
+  .cat-2 .cat-badge{ background:rgba(255,210,63,.12); border:1px solid var(--yellow); color:var(--yellow); }
+
+  .cat-3{ color:var(--cyan); }
+  .cat-3 .cat-badge{ background:rgba(63,242,223,.12); border:1px solid var(--cyan); color:var(--cyan); }
+
+  .cat-4{ color:var(--green); }
+  .cat-4 .cat-badge{ background:rgba(93,255,176,.12); border:1px solid var(--green); color:var(--green); }
+
+  .cat-5{ color:var(--purple); }
+  .cat-5 .cat-badge{ background:rgba(179,137,255,.14); border:1px solid var(--purple); color:var(--purple); }
+
+  .cat-6{ color:#ff9d5c; }
+  .cat-6 .cat-badge{ background:rgba(255,157,92,.12); border:1px solid #ff9d5c; color:#ff9d5c; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:22px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    position:relative;
+  }
+  .card:hover{
+    transform:translateY(-6px);
+    border-color:var(--card-accent, var(--purple));
+    box-shadow:0 14px 30px -12px rgba(0,0,0,.6), 0 0 0 1px var(--card-accent, var(--purple)) inset, 0 0 24px -6px var(--card-accent, var(--purple));
+  }
+
+  .card .thumb{
+    position:relative;
+    aspect-ratio:16/10;
+    overflow:hidden;
+    background:#0b0614;
+  }
+  .card .thumb img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    filter:saturate(1.05) contrast(1.02);
+    transition:transform .5s ease;
+  }
+  .card:hover .thumb img{ transform:scale(1.08); }
+  .card .thumb::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 55%, rgba(13,7,22,.85) 100%);
+  }
+
+  .card .body{
+    padding:18px 18px 20px;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+  }
+  .card h3{
+    margin:0 0 8px;
+    font-size:18px;
+    font-weight:700;
+  }
+  .card p{
+    margin:0 0 18px;
+    font-size:14px;
+    line-height:1.55;
+    color:var(--text-muted);
+    flex:1;
+  }
+
+  .play-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    text-decoration:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.03em;
+    padding:11px 18px;
+    border-radius:8px;
+    color:#0f0a1a;
+    background:var(--card-accent, var(--purple));
+    border:none;
+    cursor:pointer;
+    transition:filter .2s ease, transform .15s ease;
+  }
+  .play-btn:hover{ filter:brightness(1.15); transform:translateX(2px); }
+  .play-btn::after{ content:"▶"; font-size:10px; }
+
+  /* ===== FOOTER ===== */
+  footer{
+    position:relative;
+    z-index:2;
+    border-top:1px solid var(--card-border);
+    background:var(--bg-alt);
+    padding:40px 24px;
+    text-align:center;
+  }
+  footer .school{
+    font-weight:700;
+    font-size:16px;
+    margin-bottom:6px;
+  }
+  footer .line{
+    color:var(--text-muted);
+    font-size:13px;
+    margin:4px 0;
+  }
+  footer .credit{
+    margin-top:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--cyan);
+    letter-spacing:.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  @media (max-width:520px){
+    header{ padding:56px 18px 40px; }
+    main{ padding:48px 16px 24px; }
+    .cat-badge{ font-size:9px; padding:8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="eyebrow mono">ETEC · INFORMÁTICA PARA INTERNET</span>
+  <h1 class="pixel">JOGOS COM<br>JAVASCRIPT</h1>
+  <p>Jogos desenvolvidos pelos alunos do 1º ano do Ensino Médio integrado ao técnico em Informática para Internet.</p>
+</header>
+
+<main>
+
+  <!-- Ação e Heróis -->
+  <section class="category cat-1" id="acao-e-herois">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Ação &amp; Heróis</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:var(--pink)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6maBUf3PTCzJn9wWT45qA46HZHfqRZHaoxwO0DJP1FA&s=10" alt="Spider Man" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Spider Man</h3>
+          <p>Aventura inspirada no herói aracnídeo e em Miles Morales, focada em ação e agilidade.</p>
+          <a class="play-btn" href="https://ianfillype.github.io/SpiderMan-and-Miles-Morales-/" target="_blank" rel="noopener">Jogar Spider Man</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--pink)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYNtsfMUv68-BSe1_3Z5ptN1zQLsV3LCY5gYftYHLd3A&s=10" alt="Spider-Man vs Venom" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Spider-Man vs Venom</h3>
+          <p>Jogo de combate ou plataforma que revive a clássica rivalidade entre o herói de Nova York e o simbionte Venom.</p>
+          <a class="play-btn" href="https://otaviohss2000-cmyk.github.io/Spider-Man-vs-Venom/" target="_blank" rel="noopener">Jogar Spider-Man vs Venom</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Clássicos Reformulados e Arcade -->
+  <section class="category cat-2" id="classicos-e-arcade">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Clássicos &amp; Arcade</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:var(--yellow)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW3RbR-wxi9ZKOMzBBJg3CsADfl-L3RwBfu9tBFi6xpw&s=10" alt="Pac-Man Neon" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Pac-Man Neon</h3>
+          <p>O clássico jogo de comer pastilhas e fugir de fantasmas, mas com um visual moderno e brilhante em estilo neon.</p>
+          <a class="play-btn" href="https://yschavareto5-ctrl.github.io/estagioo/" target="_blank" rel="noopener">Jogar Pac-Man Neon</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--yellow)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYbm8ldRtCf2ZU6mFLnQeYI8fSC2ZmIuALJhT6P5bpKA&s=10" alt="Pac-Number" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Pac-Number</h3>
+          <p>Uma variação criativa e matemática inspirada nas mecânicas de labirinto do Pac-Man original.</p>
+          <a class="play-btn" href="https://pedroschumann33-commits.github.io/fetec23/" target="_blank" rel="noopener">Jogar Pac-Number</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--yellow)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkjgDhjbGkhXggJrjppR5qOb_9udey4pLl2o8_JP6wjA&s=10" alt="Bom Velhinho" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Bom Velhinho</h3>
+          <p>Uma coletânea ou jogo temático focado em fases divertidas comandadas pela figura do Papai Noel.</p>
+          <a class="play-btn" href="https://joaofelipedeoliveira730-lab.github.io/GAMESDOVELHO/" target="_blank" rel="noopener">Jogar Bom Velhinho</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Ritmo, Plataforma e Reflexos -->
+  <section class="category cat-3" id="ritmo-e-plataforma">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Ritmo &amp; Plataforma</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:var(--cyan)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLHL3wV2S0jlHVrrr3L5OSJaiP9FoGNHLa-nztE3xVHw&s=10" alt="Geometry Dash" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Geometry Dash</h3>
+          <p>Jogo de plataforma baseado em ritmo onde você deve saltar por obstáculos pontiagudos no tempo certo da música.</p>
+          <a class="play-btn" href="https://gabrieloolls.github.io/jogo/" target="_blank" rel="noopener">Jogar Geometry Dash</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--cyan)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTja4FK8AsXH2R_qgYcNZIdVZZBoH8x1L8qJYp1SeBV3g&s=10" alt="Bloco Sorridente" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Bloco Sorridente</h3>
+          <p>Um remix personalizado inspirado nas mecânicas desafiadoras e no estilo visual de Geometry Dash.</p>
+          <a class="play-btn" href="https://muriloantonioalmeida12-bot.github.io/geometry-dash-remix/" target="_blank" rel="noopener">Jogar Bloco Sorridente</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--cyan)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSj7efpNINuUCoU6GTNYPwgOUS4gijgiYvhHpjtOxt7VA&s=10" alt="Parkour Mágico" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Parkour Mágico</h3>
+          <p>Desafio de plataforma onde o objetivo é saltar entre obstáculos usando agilidade e elementos mágicos.</p>
+          <a class="play-btn" href="https://davilanche9-dotcom.github.io/Parkour-M-gico/" target="_blank" rel="noopener">Jogar Parkour Mágico</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Corredores Infinitos e Fuga -->
+  <section class="category cat-4" id="corredores-e-fuga">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Corredores &amp; Fuga</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:var(--green)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9IFYFkzCar3rZTgRLT4sujuzPGuBRBKotixRhiqi1gA&s=10" alt="Dino Runner" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Dino Runner</h3>
+          <p>O famoso jogo do dinossauro do Google Chrome, onde você corre sem parar desviando de cactos e pterodáctilos.</p>
+          <a class="play-btn" href="https://kauangamer845-art.github.io/dino-runner/" target="_blank" rel="noopener">Jogar Dino Runner</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--green)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgWvQv8rnBklqXeD1tAg6Ta-xbgJ_Ao0gaFtK4jrl2WA&s=10" alt="Doggy Escape" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Doggy Escape</h3>
+          <p>Jogo casual de esquiva e velocidade focado na fuga de um cachorrinho simpático.</p>
+          <a class="play-btn" href="https://calopsitadomal20-hue.github.io/jogocachorrinho/" target="_blank" rel="noopener">Jogar Doggy Escape</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Cooperativo e RPG -->
+  <section class="category cat-5" id="cooperativo-e-rpg">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Cooperativo &amp; RPG</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:var(--purple)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvaCRucQklZy5F4jGYVqKpdpypQUDscU4dVtrb61emAw&s=10" alt="Templo dos Elementos" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Templo dos Elementos</h3>
+          <p>Jogo de quebra-cabeça e plataforma cooperativo baseado no clássico "Fireboy and Watergirl" (Foguinho e Aguinha).</p>
+          <a class="play-btn" href="https://waguinhodinosauro-tech.github.io/Foguinho-e-Aguinha/" target="_blank" rel="noopener">Jogar Templo dos Elementos</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:var(--purple)">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGcnMi1sApjE0pIn3ClYYPFCVBh-IQ1JXPVQybbKFS0g&s" alt="Pokémon FireRed" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Pokémon FireRed</h3>
+          <p>Adaptação ou emulação do clássico RPG de Game Boy Advance para capturar e batalhar com monstrinhos de bolso.</p>
+          <a class="play-btn" href="https://joaopedromunhoz010-ops.github.io/P-k-mon-FireRed-java-escola/" target="_blank" rel="noopener">Jogar Pokémon FireRed</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Criatividade e Esportes -->
+  <section class="category cat-6" id="criatividade-e-esportes">
+    <div class="cat-header">
+      <span class="cat-badge pixel">Criatividade &amp; Esportes</span>
+      <span class="cat-line"></span>
+    </div>
+    <div class="grid">
+
+      <article class="card" style="--card-accent:#ff9d5c">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfjScu13V7oImkomfB0EWjasU1sjCtceRIPNouz8vhoQ&s=10" alt="Minecraft" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Minecraft</h3>
+          <p>Versão inspirada no famoso jogo de blocos voltada para exploração, sobrevivência ou construção livre.</p>
+          <a class="play-btn" href="https://eloh017.github.io/JOGO-MINECRAFT/" target="_blank" rel="noopener">Jogar Minecraft</a>
+        </div>
+      </article>
+
+      <article class="card" style="--card-accent:#ff9d5c">
+        <div class="thumb">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQk1BtY75dlEFqQMJrMHmrMHqhImnJg9Z_BMfmhorUpLA&s=10" alt="Rei da Mesa" loading="lazy">
+        </div>
+        <div class="body">
+          <h3>Rei da Mesa</h3>
+          <p>Simulador virtual de bilhar (sinuca) feito para testar sua mira, física e ângulos nas tacadas.</p>
+          <a class="play-btn" href="https://kallebrafael.github.io/JogoBilharETEC/" target="_blank" rel="noopener">Jogar Rei da Mesa</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="school">Etec Darcy Pereira de Moraes</div>
+  <div class="line">1º ano — Informática para Internet</div>
+  <div class="credit mono">Desenvolvido por Nicolas Otavio Laureano Fonseca</div>
+</footer>
+
+</body>
+</html>
